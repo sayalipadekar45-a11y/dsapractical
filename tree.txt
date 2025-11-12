@@ -1,0 +1,163 @@
+#include <iostream>
+#include <cstring>
+#include <cctype> // for isalpha()
+using namespace std;
+
+#define MAX 20
+
+// Structure for tree node
+struct node {
+    char data;
+    node *left, *right;
+};
+
+// Stack class for nodes
+class Stack {
+    int top;
+    node *stk[MAX];
+public:
+    Stack() { top = -1; }
+
+    int isEmpty() { return (top == -1); }
+    int isFull() { return (top == MAX - 1); }
+
+    void push(node *p) {
+        if (isFull())
+            cout << "Stack overflow\n";
+        else
+            stk[++top] = p;
+    }
+
+    node* pop() {
+        if (isEmpty()) {
+            cout << "Stack underflow\n";
+            return NULL;
+        } else
+            return stk[top--];
+    }
+};
+
+// Tree class
+class Tree {
+    char prefix[MAX];
+public:
+    node *top;
+    Tree() { top = NULL; }
+
+    void expression();
+    void display(node *);
+    void nonrec(node *);
+    void delTree(node *);
+};
+
+// Function to create expression tree from prefix expression
+void Tree::expression() {
+    Stack s1;
+    cout << "Enter the prefix expression: ";
+    cin >> prefix;
+
+    int l = strlen(prefix);
+    for (int i = l - 1; i >= 0; i--) {
+        node *temp = new node;
+        temp->left = temp->right = NULL;
+        temp->data = prefix[i];
+
+        if (isalpha(prefix[i])) {
+            s1.push(temp);
+        } else {
+            node *t1 = s1.pop();
+            node *t2 = s1.pop();
+            temp->left = t1;
+            temp->right = t2;
+            s1.push(temp);
+        }
+    }
+    top = s1.pop();
+}
+
+// Inorder (Recursive) Display
+void Tree::display(node *root) {
+    if (root != NULL) {
+        display(root->left);
+        cout << root->data << " ";
+        display(root->right);
+    }
+}
+
+// Postorder Traversal (Non-Recursive)
+void Tree::nonrec(node *top) {
+    Stack s1, s2;
+    if (top == NULL) {
+        cout << "Tree is empty\n";
+        return;
+    }
+
+    s1.push(top);
+    while (!s1.isEmpty()) {
+        node *T = s1.pop();
+        s2.push(T);
+        if (T->left)
+            s1.push(T->left);
+        if (T->right)
+            s1.push(T->right);
+    }
+
+    cout << "Postorder Traversal: ";
+    while (!s2.isEmpty()) {
+        node *T = s2.pop();
+        cout << T->data << " ";
+    }
+    cout << endl;
+}
+
+// Delete tree (postorder)
+void Tree::delTree(node *root) {
+    if (root == NULL)
+        return;
+    delTree(root->left);
+    delTree(root->right);
+    cout << "Deleting node: " << root->data << endl;
+    delete root;
+}
+
+// Main function
+int main() {
+    Tree t1;
+    int ch;
+
+    // Build expression tree first
+    t1.expression();
+
+    while (true) {
+        cout << "\nMenu:\n1. Display (Inorder)"
+             << "\n2. Non-recursive Postorder"
+             << "\n3. Delete Tree"
+             << "\n4. Exit"
+             << "\nEnter your choice: ";
+        cin >> ch;
+
+        switch (ch) {
+        case 1:
+            cout << "Inorder Traversal: ";
+            t1.display(t1.top);
+            cout << endl;
+            break;
+
+        case 2:
+            t1.nonrec(t1.top);
+            break;
+
+        case 3:
+            t1.delTree(t1.top);
+            t1.top = NULL;
+            break;
+
+        case 4:
+            exit(0);
+
+        default:
+            cout << "Invalid choice!\n";
+        }
+    }
+    return 0;
+}

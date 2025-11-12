@@ -1,0 +1,138 @@
+#include <iostream>
+using namespace std;
+
+#define SIZE 5   // maximum number of events
+
+class CircularQueue {
+    string events[SIZE];
+    int front, rear;
+
+public:
+    CircularQueue() {
+        front = rear = -1;
+    }
+
+    bool isFull() {
+        return (front == 0 && rear == SIZE - 1) || (front == rear + 1);
+    }
+
+    bool isEmpty() {
+        return (front == -1);
+    }
+
+    void addEvent(string event) {
+        if (isFull()) {
+            cout << "Queue is full! Cannot add more events.\n";
+            return;
+        }
+        if (front == -1) front = 0;
+        rear = (rear + 1) % SIZE;
+        events[rear] = event;
+        cout << "Event '" << event << "' added successfully.\n";
+    }
+
+    void processEvent() {
+        if (isEmpty()) {
+            cout << "No events to process!\n";
+            return;
+        }
+        cout << "Processing event: " << events[front] << endl;
+        if (front == rear) {
+            front = rear = -1; // Queue becomes empty
+        } else {
+            front = (front + 1) % SIZE;
+        }
+    }
+
+    void cancelEvent(string event) {
+        if (isEmpty()) {
+            cout << "No events to cancel!\n";
+            return;
+        }
+
+        int i = front;
+        bool found = false;
+
+        do {
+            if (events[i] == event) {
+                found = true;
+                break;
+            }
+            i = (i + 1) % SIZE;
+        } while (i != (rear + 1) % SIZE);
+
+        if (!found) {
+            cout << "Event '" << event << "' not found in queue.\n";
+            return;
+        }
+
+        cout << "Event '" << event << "' canceled.\n";
+
+        // Shift remaining events to fill the gap
+        while (i != rear) {
+            events[i] = events[(i + 1) % SIZE];
+            i = (i + 1) % SIZE;
+        }
+
+        // Adjust rear pointer
+        if (rear == 0)
+            rear = SIZE - 1;
+        else
+            rear--;
+
+        if (front == (rear + 1) % SIZE) {
+            front = rear = -1;
+        }
+    }
+
+    void displayEvents() {
+        if (isEmpty()) {
+            cout << "No pending events!\n";
+            return;
+        }
+
+        cout << "Pending Events:\n";
+        int i = front;
+        do {
+            cout << " - " << events[i] << endl;
+            i = (i + 1) % SIZE;
+        } while (i != (rear + 1) % SIZE);
+    }
+};
+
+int main() {
+    CircularQueue cq;
+    int choice;
+    string event;
+
+    while (true) {
+        cout << "\n--- Real-Time Event Processing System ---\n";
+        cout << "1. Add Event\n2. Process Event\n3. Cancel Event\n4. Display Pending Events\n5. Exit\n";
+        cout << "Enter your choice: ";
+        cin >> choice;
+
+        switch (choice) {
+            case 1:
+                cout << "Enter event name: ";
+                cin >> event;
+                cq.addEvent(event);
+                break;
+            case 2:
+                cq.processEvent();
+                break;
+            case 3:
+                cout << "Enter event name to cancel: ";
+                cin >> event;
+                cq.cancelEvent(event);
+                break;
+            case 4:
+                cq.displayEvents();
+                break;
+            case 5:
+                cout << "Exiting program...\n";
+                return 0;
+            default:
+                cout << "Invalid choice!\n";
+        }
+    }
+}

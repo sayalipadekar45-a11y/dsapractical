@@ -1,0 +1,97 @@
+#include <iostream>
+#include <string>
+using namespace std;
+
+// Node structure to store each function call
+struct Node {
+    string functionName;
+    Node* next;
+};
+
+// Stack class implemented using Linked List
+class Stack {
+    Node* top; // Points to top of the stack
+
+public:
+    Stack() {
+        top = NULL;
+    }
+
+    // Push operation: simulate function call
+    void push(string funcName) {
+        Node* newNode = new Node();
+        newNode->functionName = funcName;
+        newNode->next = top;
+        top = newNode;
+        cout << "Function '" << funcName << "' is called (PUSHED on stack)\n";
+    }
+
+    // Pop operation: simulate function return
+    void pop() {
+        if (top == NULL) {
+            cout << "No active function calls (Stack Underflow)\n";
+            return;
+        }
+        cout << "Function '" << top->functionName << "' is returning (POPPED from stack)\n";
+        Node* temp = top;
+        top = top->next;
+        delete temp;
+    }
+
+    // Display all active function calls
+    void display() {
+        if (top == NULL) {
+            cout << "No active function calls\n";
+            return;
+        }
+        cout << "\nCurrent Function Call Stack:\n";
+        Node* temp = top;
+        while (temp != NULL) {
+            cout << "| " << temp->functionName << " |\n";
+            temp = temp->next;
+        }
+        cout << "------\n";
+    }
+};
+
+// Main function
+int main() {
+    Stack callStack;
+    int choice;
+    string func;
+
+    do {
+        cout << "\n--- Function Call Stack Menu ---\n";
+        cout << "1. Call Function (Push)\n";
+        cout << "2. Return from Function (Pop)\n";
+        cout << "3. Display Current Call Stack\n";
+        cout << "4. Exit\n";
+        cout << "Enter choice: ";
+        cin >> choice;
+
+        switch (choice) {
+            case 1:
+                cout << "Enter function name: ";
+                cin >> func;
+                callStack.push(func);
+                break;
+
+            case 2:
+                callStack.pop();
+                break;
+
+            case 3:
+                callStack.display();
+                break;
+
+            case 4:
+                cout << "Exiting simulation...\n";
+                break;
+
+            default:
+                cout << "Invalid choice! Try again.\n";
+        }
+    } while (choice != 4);
+
+    return 0;
+}

@@ -1,0 +1,58 @@
+#include <iostream>
+using namespace std;
+
+class Graph {
+    int adj[10][10];
+    int n;  // number of cities
+public:
+    void create() {
+        cout << "Enter number of cities: ";
+        cin >> n;
+
+        cout << "Enter adjacency matrix (0 = no flight, cost = time/fuel):\n";
+        for (int i = 0; i < n; i++) {
+            for (int j = 0; j < n; j++) {
+                cin >> adj[i][j];
+            }
+        }
+    }
+
+    void display() {
+        cout << "\nAdjacency Matrix:\n";
+        for (int i = 0; i < n; i++) {
+            for (int j = 0; j < n; j++) {
+                cout << adj[i][j] << " ";
+            }
+            cout << endl;
+        }
+    }
+
+    void checkConnected() {
+        bool connected = true;
+        for (int i = 0; i < n; i++) {
+            bool hasEdge = false;
+            for (int j = 0; j < n; j++) {
+                if (adj[i][j] != 0) {
+                    hasEdge = true;
+                    break;
+                }
+            }
+            if (!hasEdge) {
+                connected = false;
+                break;
+            }
+        }
+        if (connected)
+            cout << "\nGraph is connected.\n";
+        else
+            cout << "\nGraph is not fully connected.\n";
+    }
+};
+
+int main() {
+    Graph g;
+    g.create();
+    g.display();
+    g.checkConnected();
+    return 0;
+}

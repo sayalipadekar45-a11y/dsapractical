@@ -1,0 +1,79 @@
+#include <iostream>
+#include <vector>
+#include <queue>
+#include <climits>
+using namespace std;
+
+class Graph {
+    int V; // number of vertices
+    vector<vector<pair<int, int>>> adj; // adjacency list (node, time)
+
+public:
+    Graph(int v) {
+        V = v;
+        adj.resize(V);
+    }
+
+    void addEdge(int u, int v, int time) {
+        adj[u].push_back({v, time});
+        adj[v].push_back({u, time}); // undirected graph
+    }
+
+    void dijkstra(int src) {
+        vector<int> dist(V, INT_MAX);
+        dist[src] = 0;
+
+        // min-heap (distance, node)
+        priority_queue<pair<int, int>, vector<pair<int, int>>, greater<pair<int, int>>> pq;
+        pq.push({0, src});
+
+        while (!pq.empty()) {
+            int u = pq.top().second;
+            int d = pq.top().first;
+            pq.pop();
+
+            if (d > dist[u]) continue;
+
+            for (auto &edge : adj[u]) {
+                int v = edge.first;
+                int weight = edge.second;
+
+                if (dist[u] + weight < dist[v]) {
+                    dist[v] = dist[u] + weight;
+                    pq.push({dist[v], v});
+                }
+            }
+        }
+
+        cout << "\nMinimum Time from Source Location " << src << ":\n";
+        for (int i = 0; i < V; i++) {
+            cout << "To Location " << i << " -> Time: " << dist[i] << endl;
+        }
+    }
+};
+
+int main() {
+    int V, E;
+    cout << "Enter number of locations (vertices): ";
+    cin >> V;
+
+    Graph g(V);
+
+    cout << "Enter number of roads (edges): ";
+    cin >> E;
+
+    cout << "Enter each connection as: Source Destination Time\n";
+    for (int i = 0; i < E; i++) {
+        int u, v, t;
+        cin >> u >> v >> t;
+        g.addEdge(u, v, t);
+    }
+
+    int src;
+    cout << "Enter pizza shop location (source vertex): ";
+    cin >> src;
+
+    g.dijkstra(src);
+
+    return 0;
+}

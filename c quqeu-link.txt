@@ -1,0 +1,95 @@
+#include <iostream>
+using namespace std;
+
+struct Node {
+    string event;
+    Node *next;
+};
+
+class CircularQueue {
+    Node *rear;
+public:
+    CircularQueue() {
+        rear = NULL;
+    }
+
+    void addEvent(string e) {  // Add new event
+        Node *temp = new Node;
+        temp->event = e;
+        if (rear == NULL) {
+            rear = temp;
+            rear->next = rear;
+        } else {
+            temp->next = rear->next;
+            rear->next = temp;
+            rear = temp;
+        }
+        cout << e << " event added.\n";
+    }
+
+    void processEvent() {  // Process next event
+        if (rear == NULL) {
+            cout << "No events to process.\n";
+            return;
+        }
+        Node *front = rear->next;
+        cout << "Processing event: " << front->event << endl;
+        if (front == rear) rear = NULL;
+        else rear->next = front->next;
+        delete front;
+    }
+
+    void displayEvents() {  // Display all events
+        if (rear == NULL) {
+            cout << "No pending events.\n";
+            return;
+        }
+        cout << "Pending events: ";
+        Node *temp = rear->next;
+        do {
+            cout << temp->event << " ";
+            temp = temp->next;
+        } while (temp != rear->next);
+        cout << endl;
+    }
+
+    void cancelEvent(string e) {  // Cancel specific event
+        if (rear == NULL) {
+            cout << "No events to cancel.\n";
+            return;
+        }
+
+        Node *temp = rear->next;
+        Node *prev = rear;
+        do {
+            if (temp->event == e) {
+                if (temp == rear && temp == rear->next)
+                    rear = NULL;
+                else {
+                    prev->next = temp->next;
+                    if (temp == rear)
+                        rear = prev;
+                }
+                delete temp;
+                cout << e << " event cancelled.\n";
+                return;
+            }
+            prev = temp;
+            temp = temp->next;
+        } while (temp != rear->next);
+        cout << e << " event not found.\n";
+    }
+};
+
+int main() {
+    CircularQueue cq;
+    cq.addEvent("Login");
+    cq.addEvent("Upload");
+    cq.addEvent("Download");
+    cq.displayEvents();
+    cq.processEvent();
+    cq.displayEvents();
+    cq.cancelEvent("Upload");
+    cq.displayEvents();
+    return 0;
+}
